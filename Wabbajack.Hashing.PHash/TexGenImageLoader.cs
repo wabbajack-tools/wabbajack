@@ -20,7 +20,7 @@ namespace Wabbajack.Hashing.PHash;
 
 /// <summary>
 ///     Reads and recompresses textures in process with texgen, a C# port of texconv that runs resize, mips and
-///     block compression on the GPU (CUDA or OpenCL) and falls back to DirectXTex's CPU codec without one. Unlike
+///     block compression on the GPU through Vulkan, and does the same work on the CPU without one. Unlike
 ///     <see cref="TexConvImageLoader" /> it needs no Windows executable, so it is the loader on Linux and macOS.
 ///     <para>
 ///         Output uses the legacy DDS header whenever the format fits one, as texconv does, because Oblivion,
@@ -31,6 +31,7 @@ public class TexGenImageLoader : IImageLoader
 {
     private readonly ILogger<TexGenImageLoader> _logger;
     private readonly Lazy<GpuDevice> _device;
+    private int _reportedFailure;
 
     public TexGenImageLoader() : this(NullLogger<TexGenImageLoader>.Instance)
     {
@@ -52,10 +53,17 @@ public class TexGenImageLoader : IImageLoader
         }
         catch (Exception ex)
         {
-            // A broken CUDA or OpenCL driver should cost speed, not the install.
+            // A broken Vulkan driver should cost speed, not the install.
             _logger.LogWarning(ex, "No usable GPU for texture conversion, using the CPU");
             return GpuDevice.Create(GpuBackend.Cpu);
         }
+    }
+
+    /// <summary>texgen moves to the CPU by itself when the GPU is lost; say so once, or it only looks slow.</summary>
+    private void ReportFailure(GpuDevice device)
+    {
+        if (device.FailureReason is { } why && Interlocked.Exchange(ref _reportedFailure, 1) == 0)
+            _logger.LogWarning("The GPU failed, converting textures on the CPU from now on: {Reason}", why);
     }
 
     public async ValueTask<ImageState> Load(AbsolutePath path)
@@ -162,6 +170,7 @@ public class TexGenImageLoader : IImageLoader
             var working = ImageIO.DecodeToWorking(source.Images[slice * meta.MipLevels]);
             if (!floatTarget) working = ToRgba8(working);
             var result = Converter.Convert(working, options, _device.Value);
+            ReportFailure(_device.Value);
             converted ??= result.Metadata;
             images.AddRange(result.Images);
         }

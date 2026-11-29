@@ -1,5 +1,9 @@
 ### Changelog
 
+#### Version - TBD - TBD
+* Textures are converted on the GPU through Vulkan instead of CUDA or OpenCL, so the Steam Deck and other AMD and Intel GPUs no longer fall back to very slow CPU compression
+* Without a usable GPU, texture resizing and mipmaps are much faster
+
 #### Version - 4.3.2.2 - 11/05/2026
 * Metrics improvements
 * Added Vampire: The Masquerade - Bloodlines 2 support ([@daulvec](https://github.com/daulvec)) PR #3032
