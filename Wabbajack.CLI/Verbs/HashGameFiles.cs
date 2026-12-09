@@ -91,7 +91,7 @@ public class HashGameFiles
                 productVersion.StartsWith("UE", StringComparison.OrdinalIgnoreCase) &&
                 productVersion.Contains("-CL-", StringComparison.OrdinalIgnoreCase);
 
-            if (isUnrealEngineVersion &&
+            if ((isUnrealEngineVersion || gameMeta.UseSteamBuildIdAsVersion) &&
                 _gameLocator.TryGetSteamBuildId(gameEnum, out var steamBuildId))
             {
                 version = steamBuildId;
