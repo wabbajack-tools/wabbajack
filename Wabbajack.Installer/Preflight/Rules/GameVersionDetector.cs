@@ -35,7 +35,7 @@ public static class GameVersionDetector
                 productVersion.StartsWith("UE", StringComparison.OrdinalIgnoreCase) &&
                 productVersion.Contains("-CL-", StringComparison.OrdinalIgnoreCase);
 
-            if (isUnrealEngineVersion &&
+            if ((isUnrealEngineVersion || gameMeta.UseSteamBuildIdAsVersion) &&
                 locator.TryGetSteamBuildId(game, out var steamBuildId))
             {
                 return steamBuildId;

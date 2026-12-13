@@ -931,6 +931,26 @@ public static class GameRegistry
             }
         },
         {
+            Game.DaysGone, new GameMetaData
+            {
+                Game = Game.DaysGone,
+                SteamIDs = new[] {1259420},
+                MO2Name = "Days Gone",
+                NexusName = "daysgone",
+                NexusGameId = 3803,
+                MO2ArchiveName = "daysgone",
+                IsGenericMO2Plugin = true,
+                // DaysGone.exe has no version resource, so every patch would read as 0.0.0.0.
+                UseSteamBuildIdAsVersion = true,
+                RequiredFiles = new[]
+                {
+                    @"BendGame\Binaries\Win64\DaysGone.exe".ToRelativePath()
+                },
+                MainExecutable = @"BendGame\Binaries\Win64\DaysGone.exe".ToRelativePath(),
+                IconSource = "https://cdn2.steamgriddb.com/icon/f356355c1634839cf42769e7f30905a3/32/256x256.png",
+            }
+        },
+        {
             Game.ModdingTools, new GameMetaData
             {
                 Game = Game.ModdingTools,

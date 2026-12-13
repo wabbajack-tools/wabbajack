@@ -279,14 +279,14 @@ public abstract class ACompiler
                         productVersion.StartsWith("UE", StringComparison.OrdinalIgnoreCase) &&
                         productVersion.Contains("-CL-", StringComparison.OrdinalIgnoreCase);
 
-                    if (isUnrealEngineVersion &&
+                    if ((isUnrealEngineVersion || ag.MetaData().UseSteamBuildIdAsVersion) &&
                         _locator.TryGetSteamBuildId(ag, out var steamBuildId))
                     {
                         _logger.LogInformation(
-                            "Using Steam build ID {BuildId} for {Game} instead of Unreal Engine version {Version}",
+                            "Using Steam build ID {BuildId} for {Game} instead of executable version {Version}",
                             steamBuildId,
                             ag,
-                            productVersion);
+                            productVersion ?? versionInfo.FileVersion ?? "none");
 
                         gameVersion = steamBuildId;
                     }

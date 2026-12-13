@@ -11,6 +11,13 @@ public class GameMetaData
 
     public bool IsGenericMO2Plugin { get; internal init; }
 
+    /// <summary>
+    ///     The main executable carries no usable version, so a Steam install uses its Steam build ID as
+    ///     the game version (for indexed game files, compiling and the install-time version check).
+    ///     Opt-in: games already indexed under a version such as 0.0.0.0 keep it.
+    /// </summary>
+    public bool UseSteamBuildIdAsVersion { get; internal init; }
+
     public string? MO2ArchiveName { get; internal init; }
 
     public string? NexusName { get; internal init; }
